@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/review-loop/review.schema.json",
+  "title": "Review result",
+  "type": "object",
+  "required": ["verdict", "summary", "findings", "recommended_profile"],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "APPROVE",
+        "CHANGES_REQUIRED",
+        "HUMAN_APPROVAL_REQUIRED",
+        "BLOCKED"
+      ]
+    },
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "path",
+          "line",
+          "title",
+          "evidence",
+          "required_fix"
+        ],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["BLOCKER", "HIGH", "MEDIUM", "LOW"]},
+          "path": {"type": "string"},
+          "line": {"type": "integer", "minimum": 0},
+          "title": {"type": "string"},
+          "evidence": {"type": "string"},
+          "required_fix": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "recommended_profile": {
+      "type": "object",
+      "required": ["model", "reasoning", "reason"],
+      "properties": {
+        "model": {"type": "string"},
+        "reasoning": {"type": "string"},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+[project]
+name = "codex-gpt-review-loop-mvp"
+version = "0.3.0"
+description = "Dependency-free bootstrap for a bounded local code review loop"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+loopctl = "review_loop.cli:main"
+
+[tool.review_loop]
+max_iterations = 2
+source_root = "src"

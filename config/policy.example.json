@@ -1,0 +1,11 @@
+{
+  "optional_check_failure": "continue",
+  "external_model": "deny",
+  "network": "deny",
+  "credential_access": "deny",
+  "project_write": "allow",
+  "package_install": "deny",
+  "docker": "deny",
+  "git_write": "deny",
+  "production": "deny"
+}

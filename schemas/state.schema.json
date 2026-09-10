@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/review-loop/state.schema.json",
+  "title": "Persisted review-loop state",
+  "type": "object",
+  "required": [
+    "version",
+    "run_id",
+    "state",
+    "iteration",
+    "max_iterations",
+    "completed_steps",
+    "step_results",
+    "pending_gate_id",
+    "resume_state",
+    "blocked_reason",
+    "updated_at"
+  ],
+  "properties": {
+    "version": {"const": 1},
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "state": {
+      "enum": [
+        "CREATED",
+        "PRECHECK",
+        "IMPLEMENTING",
+        "TESTING",
+        "REVIEWING",
+        "FIXING",
+        "WAITING_FOR_HUMAN",
+        "APPROVED",
+        "BLOCKED",
+        "FAILED"
+      ]
+    },
+    "iteration": {"type": "integer", "minimum": 0, "maximum": 2},
+    "max_iterations": {"type": "integer", "minimum": 1, "maximum": 2},
+    "completed_steps": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "step_results": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "pending_gate_id": {"type": ["string", "null"]},
+    "resume_state": {
+      "oneOf": [
+        {
+          "enum": [
+            "CREATED",
+            "PRECHECK",
+            "IMPLEMENTING",
+            "TESTING",
+            "REVIEWING",
+            "FIXING"
+          ]
+        },
+        {"type": "null"}
+      ]
+    },
+    "blocked_reason": {"type": ["string", "null"]},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}

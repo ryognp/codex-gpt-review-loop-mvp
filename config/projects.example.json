@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "example-project",
+  "project_root": "/absolute/path/to/example-project",
+  "runs_dir": "/absolute/path/to/review-loop-runs",
+  "implementer": {
+    "adapter": "command",
+    "adapter_id": "local-implementer",
+    "role": "implementer",
+    "capabilities": ["local_process", "project_write"],
+    "requires_human_approval": false,
+    "timeout_seconds": 300,
+    "argv": [
+      "/usr/bin/python3",
+      "path/to/local-implementer-adapter.py",
+      "--request",
+      "{request_path}",
+      "--response",
+      "{response_path}"
+    ],
+    "environment_allowlist": ["PATH", "LANG", "TMPDIR"],
+    "shell": false
+  },
+  "reviewer": {
+    "adapter": "command",
+    "adapter_id": "local-reviewer",
+    "role": "reviewer",
+    "capabilities": ["local_process"],
+    "requires_human_approval": false,
+    "timeout_seconds": 300,
+    "argv": [
+      "/usr/bin/python3",
+      "path/to/local-reviewer-adapter.py",
+      "--request",
+      "{request_path}",
+      "--response",
+      "{response_path}"
+    ],
+    "environment_allowlist": ["PATH", "LANG", "TMPDIR"],
+    "shell": false
+  },
+  "checks": [
+    {
+      "check_id": "unit-tests",
+      "argv": ["/usr/bin/python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "cwd": ".",
+      "timeout_seconds": 120,
+      "required": true,
+      "environment_allowlist": ["PATH", "LANG", "TMPDIR", "PYTHONPATH"],
+      "shell": false
+    }
+  ],
+  "change_capture": {
+    "argv": ["/usr/bin/python3", "path/to/local-change-capture.py"],
+    "timeout_seconds": 30,
+    "environment_allowlist": ["PATH", "LANG", "TMPDIR"],
+    "max_diff_bytes": 262144,
+    "context_bytes": 8192,
+    "shell": false
+  },
+  "max_iterations": 2,
+  "policy": {
+    "optional_check_failure": "continue",
+    "external_model": "deny",
+    "network": "deny",
+    "credential_access": "deny",
+    "project_write": "allow",
+    "production": "deny",
+    "git_write": "deny",
+    "docker": "deny",
+    "package_install": "deny"
+  }
+}
