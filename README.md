@@ -1,5 +1,7 @@
 # Codex × GPT Review Loop MVP
 
+> **日本語ではじめる:** [かんたんスタートガイド](START_HERE_JA.md) — 初めて使う方はここから。
+
 This repository contains the dependency-free M3 operator flow for a bounded
 local implementation/review loop. It preserves the M1/M2 mock, local-command,
 check, change-capture, and manual-handoff contracts, and adds exact human gates
