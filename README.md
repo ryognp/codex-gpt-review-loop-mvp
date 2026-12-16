@@ -1,12 +1,38 @@
-# Codex × GPT Review Loop MVP
+# Review Loop CLI
 
-> **日本語ではじめる:** [かんたんスタートガイド](START_HERE_JA.md) — 初めて使う方はここから。
+Review Loop CLI helps maintainers hand off a small code change for implementation
+and review. It runs required local checks between the two handoffs, limits the
+number of iterations, and records the outcome of each run. It uses the Python
+standard library. This is an independently developed project.
 
-This repository contains the dependency-free M3 operator flow for a bounded
-local implementation/review loop. It preserves the M1/M2 mock, local-command,
-check, change-capture, and manual-handoff contracts, and adds exact human gates
-for one approved external-model smoke. The former Stage M/A lineage remains
-frozen read-only history and is not imported or executed here.
+[日本語スタートガイド](START_HERE_JA.md)
+
+## Try the offline demo
+
+Run this command from the repository root.
+
+```sh
+python3 -B examples/manual_demo.py
+```
+
+```text
+WAITING_FOR_HUMAN (implementer)
+WAITING_FOR_HUMAN (reviewer)
+APPROVED (1 iteration)
+```
+
+The [demo](examples/manual_demo.py) uses a fictional project in a temporary
+directory. It supplies sample responses for both manual handoffs and runs a
+required check on the changed file before entering review. It needs no account,
+API key, or external model. To try the same workflow with your own actors, see
+[Manual handoff](#manual-handoff).
+
+## Operator reference
+
+The CLI supports deterministic mock runs, local command adapters, and manual
+handoffs. A separate synthetic smoke test can invoke one external reviewer
+after explicit, single-use approval. The [reset plan](docs/MVP_RESET_PLAN.md)
+records the scope and development milestones.
 
 The accepted input milestone is `MVP_M2_REAL_LOCAL_ADAPTERS_COMPLETE`. M3 Phase
 A stops as `MVP_M3_READY_FOR_APPROVED_EXTERNAL_SMOKE` with zero external child
@@ -19,7 +45,9 @@ Docker, production, or Git-write commands.
 
 ## Requirements and tests
 
-Python 3.9 or later is sufficient. No package installation is needed.
+The source supports Python 3.9 or later. Use a supported Python release for new
+setups. No package installation is needed. The [CI workflow](.github/workflows/ci.yml)
+runs the test suite and offline demo on Python 3.11 and 3.14.
 
 ```sh
 PYTHONPATH=src python3 -B -m unittest discover -s tests -v
@@ -111,7 +139,7 @@ shows `pending_handoff`, and `summary` names the required operator action.
 `resume --approve` never authorizes a manual/capability handoff and cannot cause
 an external-model, network, or credential-capable adapter to execute in M2.
 
-## Preserved M1 mock operator CLI
+## Deterministic mock CLI
 
 Start a run. `--run-id` is optional; omitting it creates a safe ID.
 
@@ -240,7 +268,7 @@ It excludes complete conversations, all-iteration bodies, resolved findings,
 non-blocking prior findings, and persisted step-result history. M1 constructs
 the bundle but sends it only to the in-process deterministic mock reviewer.
 
-## M3 exact approval and synthetic smoke
+## Exact approval and synthetic smoke
 
 Phase A discovers only `claude` and `codex` executable paths and invokes only
 `--version`, `--help`, and (when documented) `exec --help`. It stores a bounded
@@ -314,12 +342,8 @@ authorized validation ends as
 `MVP_M3_HUMAN_GATES_AND_EXTERNAL_SMOKE_COMPLETE`; without approval it remains
 `MVP_M3_READY_FOR_APPROVED_EXTERNAL_SMOKE` with child count zero.
 
-## M4 pilot complete; M5 and later not implemented
+## Maintainer pilot
 
-The M4 Operator Quickstart pilot completed with final state `APPROVED`. Its real
-project flow completed manual implementer handoff, required checks, and manual
-reviewer handoff in one iteration with zero findings. M5 and later work is not
-implemented and is never started automatically.
-
-The adopted reset decision and full boundaries are recorded in
-[`docs/MVP_RESET_PLAN.md`](docs/MVP_RESET_PLAN.md).
+The project's M4 pilot recorded an `APPROVED` run after manual implementation,
+required checks, and manual review in one iteration. The
+[reset plan](docs/MVP_RESET_PLAN.md) describes the follow-on milestones.

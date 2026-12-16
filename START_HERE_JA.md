@@ -1,8 +1,22 @@
-# Codex × GPT Review Loop MVP v0.3.0 — かんたんスタートガイド
+# Review Loop CLI スタートガイド
 
-このツールは、**AIに実装を依頼 → テスト/チェック → 別のAIまたは人がレビュー → 必要なら修正**という開発ループを、run単位で安全に管理するためのMVPです。
+小さなコード変更を対象に、実装の引き継ぎ、必須チェック、レビュー、必要な再修正を1件のrunに記録します。手動方式では、人がそれぞれの依頼を実装担当とレビュー担当に渡します。
 
-v0.3.0で最も分かりやすい使い方は、**Codexを実装担当、ChatGPT/GPTをレビュー担当**にして、manual handoffでつなぐ方法です。
+## まずデモを試す
+
+リポジトリのルートで実行します。架空のプロジェクトを一時ディレクトリに作り、両方の手動引き継ぎと、変更したファイルの必須チェックを再現します。アカウント、APIキー、外部モデルは不要です。
+
+```sh
+python3 -B examples/manual_demo.py
+```
+
+```text
+WAITING_FOR_HUMAN (implementer)
+WAITING_FOR_HUMAN (reviewer)
+APPROVED (1 iteration)
+```
+
+[デモのソース](examples/manual_demo.py)には、実行できる設定と応答JSONの例があります。自分のプロジェクトで使う場合は、以下の手順で引き継ぎます。
 
 ## まず覚える流れ
 
@@ -11,21 +25,21 @@ v0.3.0で最も分かりやすい使い方は、**Codexを実装担当、ChatGPT
   ↓
 Review Loopでrun開始
   ↓
-implementer用 request.md をCodexへ渡す
+implementer用 request.md を実装担当へ渡す
   ↓
-Codexが実装
+実装担当が変更する
   ↓
-Review Loopが設定済みcheckと変更差分を確認
+Review Loopが必須チェックを実行し、設定があれば差分を記録
   ↓
-reviewer用 request.md をChatGPT/GPTへ渡す
+reviewer用 request.md をレビュー担当へ渡す
   ↓
 APPROVE → 完了
-REQUEST_CHANGES → 修正して再レビュー（最大2 iteration）
+CHANGES_REQUIRED → 修正して再レビュー（最大2 iteration）
 ```
 
 ## 1. プロジェクト設定を用意する
 
-`config/projects.example.json` を参考に、対象プロジェクト用のJSONを作ります。
+手動方式の設定は[デモのソース](examples/manual_demo.py)を参考に、対象プロジェクト用のJSONを作ります。`implementer` と `reviewer` の両方に `"adapter": "manual"` を指定します。
 
 重要なのは次の3点です。
 
@@ -33,7 +47,7 @@ REQUEST_CHANGES → 修正して再レビュー（最大2 iteration）
 - `runs_dir`: run記録の保存先。**project treeの外側**を指定
 - `max_iterations`: `1` または `2`
 
-最初の運用では `implementer` と `reviewer` をどちらも `manual` にすると分かりやすく安全です。
+`checks` には、対象プロジェクトで実行できる実際のローカルコマンドを指定します。差分採取用コマンドを用意していない場合は `change_capture` を `null` にします。
 
 ## 2. runを開始する
 
@@ -56,9 +70,9 @@ PYTHONPATH=src python3 -B -m review_loop.cli handoff-export \
   --run-id my-task-001
 ```
 
-表示された `request.md` をCodexまたはChatGPT/GPTへ渡します。
+表示された `request.md` を、その役割の担当者へ渡します。たとえば実装をCodexに、レビューを別の担当者やツールに引き継げます。
 
-AIの回答は、`request.md` に記載された**exact response envelope**に従ってUTF-8の `response.json` にします。
+回答は、`request.md` の応答形式に従ってUTF-8の `response.json` にします。レビューの `verdict` は[上の流れ](#まず覚える流れ)にある判定名を使います。
 
 ## 4. responseを戻して続行する
 
@@ -132,7 +146,8 @@ checks: 既存のtypecheck/lint/test/buildのうち安全なlocal check
 より詳しいCLI操作、manual handoff、exact approval gate、exit codeについては以下を参照してください。
 
 - [日本語オペレータークイックスタート](docs/OPERATOR_QUICKSTART_JA.md)
-- [Project config example](config/projects.example.json)
+- [手動方式のデモと設定例](examples/manual_demo.py)
+- [ローカルコマンド方式の設定例](config/projects.example.json)
 - [README](README.md)
 
 ---
